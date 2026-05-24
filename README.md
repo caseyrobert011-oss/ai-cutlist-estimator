@@ -12,7 +12,7 @@ npm install
 
 # 2. Copy and fill in environment variables
 cp .env.example .env
-# → Set ANTHROPIC_API_KEY at minimum
+# → Set OPENAI_API_KEY at minimum
 
 # 3. Extract a single drawing
 npm run extract -- drawing.pdf
@@ -26,7 +26,7 @@ npm run build
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `ANTHROPIC_API_KEY` | **Yes** | — | Anthropic API key |
+| `OPENAI_API_KEY` | **Yes** | — | OpenAI API key |
 | `REDIS_URL` | No | — | Redis URL for job queue (REST API only) |
 | `STOCK_LENGTH_MM` | No | `6000` | Default bar stock length in mm |
 | `KERF_MM` | No | `3` | Default saw kerf width in mm |
@@ -206,7 +206,7 @@ per group.
 
 ## Cost Estimate
 
-Using `claude-sonnet-4-20250514`:
+Using `gpt-4o`:
 
 | Drawing Size | Input Tokens | Output Tokens | Estimated Cost |
 |---|---|---|---|

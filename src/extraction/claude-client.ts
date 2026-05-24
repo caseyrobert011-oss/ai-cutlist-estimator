@@ -1,20 +1,19 @@
-import Anthropic from '@anthropic-ai/sdk';
-import type { ImageBlockParam } from '@anthropic-ai/sdk/resources/messages.js';
+import OpenAI from 'openai';
 import { withRetry } from '../utils/retry.js';
 import { logger } from '../utils/logger.js';
 import { SYSTEM_PROMPT, JSON_RETRY_PROMPT, buildUserMessage, buildPageInfo } from './prompt-builder.js';
 import { safeValidateCutList } from './response-validator.js';
 import type { CutList } from '../types/cutlist.js';
 
-const MODEL = 'claude-sonnet-4-20250514';
+const MODEL = 'gpt-4o';
 
 export class ClaudeClient {
-  private client: Anthropic;
+  private client: OpenAI;
 
   constructor() {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    if (!apiKey) throw new Error('ANTHROPIC_API_KEY environment variable is required');
-    this.client = new Anthropic({ apiKey });
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) throw new Error('OPENAI_API_KEY environment variable is required');
+    this.client = new OpenAI({ apiKey });
   }
 
   async extractFromImage(
@@ -26,65 +25,57 @@ export class ClaudeClient {
     const pageInfo = buildPageInfo(pageNumber, totalPages);
     const userMessage = buildUserMessage(pageInfo);
 
-    const imageBlock: ImageBlockParam = {
-      type: 'image',
-      source: {
-        type: 'base64',
-        media_type: mediaType,
-        data: imageBase64,
-      },
-    };
-
     return withRetry(
-      async () => this._callWithJsonRetry(imageBlock, userMessage),
+      async () => this._callWithJsonRetry(imageBase64, mediaType, userMessage),
       { maxAttempts: 3, baseDelayMs: 2000 }
     );
   }
 
   private async _callWithJsonRetry(
-    imageBlock: ImageBlockParam,
+    imageBase64: string,
+    mediaType: 'image/png' | 'image/jpeg' | 'image/webp',
     userMessage: string
   ): Promise<CutList> {
-    const response = await this.client.messages.create({
+    const dataUrl = `data:${mediaType};base64,${imageBase64}`;
+
+    const response = await this.client.chat.completions.create({
       model: MODEL,
       max_tokens: 4096,
-      system: SYSTEM_PROMPT,
       messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
         {
           role: 'user',
-          content: [imageBlock, { type: 'text', text: userMessage }],
+          content: [
+            { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } },
+            { type: 'text', text: userMessage },
+          ],
         },
       ],
     });
 
-    const text = response.content
-      .filter((b) => b.type === 'text')
-      .map((b) => (b as { type: 'text'; text: string }).text)
-      .join('');
-
-    logger.debug({ responseText: text.slice(0, 200) }, 'Raw Claude response');
+    const text = response.choices[0]?.message?.content ?? '';
+    logger.debug({ responseText: text.slice(0, 200) }, 'Raw OpenAI response');
 
     let parsed: unknown;
     try {
       parsed = JSON.parse(this._extractJson(text));
     } catch {
-      // Retry once with explicit JSON instruction
       logger.warn('JSON parse failed, retrying with explicit JSON prompt');
-      const retryResponse = await this.client.messages.create({
+      const retryResponse = await this.client.chat.completions.create({
         model: MODEL,
         max_tokens: 4096,
-        system: SYSTEM_PROMPT,
         messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
           {
             role: 'user',
-            content: [imageBlock, { type: 'text', text: JSON_RETRY_PROMPT }],
+            content: [
+              { type: 'image_url', image_url: { url: dataUrl, detail: 'high' } },
+              { type: 'text', text: JSON_RETRY_PROMPT },
+            ],
           },
         ],
       });
-      const retryText = retryResponse.content
-        .filter((b) => b.type === 'text')
-        .map((b) => (b as { type: 'text'; text: string }).text)
-        .join('');
+      const retryText = retryResponse.choices[0]?.message?.content ?? '';
       parsed = JSON.parse(this._extractJson(retryText));
     }
 
@@ -96,11 +87,9 @@ export class ClaudeClient {
   }
 
   private _extractJson(text: string): string {
-    // Strip markdown code fences if present
     const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
     if (fenceMatch) return fenceMatch[1].trim();
 
-    // Find first { to last }
     const start = text.indexOf('{');
     const end = text.lastIndexOf('}');
     if (start !== -1 && end !== -1 && end > start) {
