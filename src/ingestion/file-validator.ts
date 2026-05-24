@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { logger } from '../utils/logger.js';
+import { logger } from '../utils/logger';
 
 export type SupportedFormat = 'pdf' | 'png' | 'jpg' | 'tiff' | 'webp';
 

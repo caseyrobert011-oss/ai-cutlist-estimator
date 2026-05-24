@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CutList } from '../types/cutlist.js';
+import type { CutList } from '../types/cutlist';
 
 const PartSchema = z.object({
   partNo: z.string().min(1),

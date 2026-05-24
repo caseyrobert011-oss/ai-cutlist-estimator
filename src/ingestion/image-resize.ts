@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
-import { logger } from '../utils/logger.js';
+import { logger } from '../utils/logger';
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const MAX_DIMENSION = 4096;

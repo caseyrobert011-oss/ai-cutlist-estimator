@@ -1,16 +1,16 @@
 import * as path from 'path';
 import * as fs from 'fs';
-import { validateFile } from './ingestion/file-validator.js';
-import { pdfToImages, cleanupTmpImages } from './ingestion/pdf-to-images.js';
-import { imageToBase64 } from './ingestion/image-resize.js';
-import { ClaudeClient } from './extraction/claude-client.js';
-import { normaliseToMm, validatePartLengths } from './extraction/unit-normaliser.js';
-import { nestParts } from './nesting/ffd-engine.js';
-import { writeJson } from './output/json-writer.js';
-import { writeCsv } from './output/csv-writer.js';
-import { writePdfReportAsync } from './output/pdf-report.js';
-import { logger } from './utils/logger.js';
-import type { CutList, ExtractionResult, Part } from './types/cutlist.js';
+import { validateFile } from './ingestion/file-validator';
+import { pdfToImages, cleanupTmpImages } from './ingestion/pdf-to-images';
+import { imageToBase64 } from './ingestion/image-resize';
+import { ClaudeClient } from './extraction/claude-client';
+import { normaliseToMm, validatePartLengths } from './extraction/unit-normaliser';
+import { nestParts } from './nesting/ffd-engine';
+import { writeJson } from './output/json-writer';
+import { writeCsv } from './output/csv-writer';
+import { writePdfReportAsync } from './output/pdf-report';
+import { logger } from './utils/logger';
+import type { CutList, ExtractionResult, Part } from './types/cutlist';
 
 export interface PipelineOptions {
   stockLength?: number;
@@ -171,7 +171,7 @@ export async function processBatch(
 }
 
 export async function validateExistingJson(jsonPath: string): Promise<void> {
-  const { safeValidateCutList } = await import('./extraction/response-validator.js');
+  const { safeValidateCutList } = await import('./extraction/response-validator');
   const raw = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
   const cutListRaw = (raw as ExtractionResult).cutList ?? raw;
   const result = safeValidateCutList(cutListRaw);

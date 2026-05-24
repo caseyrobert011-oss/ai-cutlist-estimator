@@ -1,4 +1,4 @@
-import type { CutList, Part } from '../types/cutlist.js';
+import type { CutList, Part } from '../types/cutlist';
 
 const MM_PER_INCH = 25.4;
 

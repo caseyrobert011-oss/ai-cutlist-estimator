@@ -1,9 +1,9 @@
 import OpenAI from 'openai';
-import { withRetry } from '../utils/retry.js';
-import { logger } from '../utils/logger.js';
-import { SYSTEM_PROMPT, JSON_RETRY_PROMPT, buildUserMessage, buildPageInfo } from './prompt-builder.js';
-import { safeValidateCutList } from './response-validator.js';
-import type { CutList } from '../types/cutlist.js';
+import { withRetry } from '../utils/retry';
+import { logger } from '../utils/logger';
+import { SYSTEM_PROMPT, JSON_RETRY_PROMPT, buildUserMessage, buildPageInfo } from './prompt-builder';
+import { safeValidateCutList } from './response-validator';
+import type { CutList } from '../types/cutlist';
 
 const MODEL = 'gpt-4o';
 

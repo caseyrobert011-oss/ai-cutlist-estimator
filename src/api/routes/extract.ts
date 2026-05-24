@@ -4,10 +4,10 @@ import IORedis from 'ioredis';
 import * as fs from 'fs';
 import * as path from 'path';
 import { v4 as uuidv4 } from 'uuid';
-import { upload } from '../middleware/upload.js';
-import { processFile } from '../../pipeline.js';
-import { logger } from '../../utils/logger.js';
-import type { ExtractionResult } from '../../types/cutlist.js';
+import { upload } from '../middleware/upload';
+import { processFile } from '../../pipeline';
+import { logger } from '../../utils/logger';
+import type { ExtractionResult } from '../../types/cutlist';
 
 const OUTPUT_DIR = path.join(process.cwd(), 'output');
 

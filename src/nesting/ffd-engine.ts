@@ -1,5 +1,5 @@
-import type { Part } from '../types/cutlist.js';
-import type { NestingInput, NestingOutput, Bar, PlacedCut } from './nesting-types.js';
+import type { Part } from '../types/cutlist';
+import type { NestingInput, NestingOutput, Bar, PlacedCut } from './nesting-types';
 
 function runFFD(input: NestingInput): NestingOutput {
   const { material, profile, size, cuts, stockLength, kerfWidth } = input;

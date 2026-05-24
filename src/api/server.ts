@@ -1,6 +1,6 @@
 import express from 'express';
-import { createExtractRouter } from './routes/extract.js';
-import { logger } from '../utils/logger.js';
+import { createExtractRouter } from './routes/extract';
+import { logger } from '../utils/logger';
 
 // Load .env if present
 import * as fs from 'fs';

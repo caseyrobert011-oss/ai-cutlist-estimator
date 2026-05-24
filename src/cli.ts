@@ -2,8 +2,8 @@
 import { Command } from 'commander';
 import * as glob from 'fs';
 import * as path from 'path';
-import { processFile, processBatch, validateExistingJson } from './pipeline.js';
-import { logger } from './utils/logger.js';
+import { processFile, processBatch, validateExistingJson } from './pipeline';
+import { logger } from './utils/logger';
 
 // Load .env if present
 try {

@@ -2,7 +2,7 @@ import { fromPath } from 'pdf2pic';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
-import { logger } from '../utils/logger.js';
+import { logger } from '../utils/logger';
 
 export interface PageImage {
   pageNumber: number;
