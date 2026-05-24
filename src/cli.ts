@@ -77,6 +77,13 @@ program
         console.log(`  Parts: ${result.cutList.parts.length}`);
         console.log(`  Confidence: ${Math.round(result.cutList.confidence * 100)}%`);
         if (result.flaggedForReview) console.log(`  ⚠ FLAGGED FOR REVIEW: ${result.reviewReason}`);
+        const sy = result.sheetYield;
+        if (sy.totalSheetsRequired > 0) {
+          console.log(`  Sheets (${sy.sheetWidthFt}×${sy.sheetHeightFt} ft): ${sy.totalSheetsRequired} required`);
+          for (const g of sy.groups) {
+            console.log(`    ${g.material}: ${g.sheetsRequired} sheet(s) — ${g.efficiencyPct}% efficiency`);
+          }
+        }
         console.log(`  Output: ${options.outputDir}`);
       } catch (err) {
         logger.error({ err }, 'Extraction failed');

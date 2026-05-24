@@ -349,6 +349,43 @@ export async function writePdfReportAsync(result: ExtractionResult, outputDir: s
     }
   }
 
+  // ── Sheet Yield ──────────────────────────────────────────────────────────
+  const sy = result.sheetYield;
+  if (sy.groups.length > 0) {
+    if (y > 650) { doc.addPage(); y = margin; } else { y += 20; }
+
+    doc.fontSize(12).font('Helvetica-Bold').fillColor(COLORS.primary).text('SHEET YIELD', margin, y);
+    y += 8;
+    doc.fontSize(8).font('Helvetica').fillColor(COLORS.text)
+      .text(`Sheet size: ${sy.sheetWidthFt} ft × ${sy.sheetHeightFt} ft   Cutting efficiency: ${Math.round(sy.efficiency * 100)}%`, margin, y);
+    y += 16;
+
+    const sheetColWidths = [150, 80, 70, 80, 70];
+    const sheetHeaders = ['Material', 'Area (mm²)', 'Sheets Req.', 'Waste (mm²)', 'Efficiency'];
+    y = drawTableRow(doc, y, sheetHeaders, sheetColWidths, margin, true);
+
+    for (let i = 0; i < sy.groups.length; i++) {
+      const g = sy.groups[i];
+      if (i % 2 === 0) {
+        doc.rect(margin, y, sheetColWidths.reduce((a, b) => a + b, 0), 20).fill(COLORS.lightGray);
+      }
+      y = drawTableRow(doc, y, [
+        g.material,
+        g.totalAreaMm2.toLocaleString(),
+        String(g.sheetsRequired),
+        g.wasteAreaMm2.toLocaleString(),
+        `${g.efficiencyPct}%`,
+      ], sheetColWidths, margin, false);
+    }
+
+    // Total row
+    doc.rect(margin, y, sheetColWidths.reduce((a, b) => a + b, 0), 20).fill(COLORS.primary);
+    doc.fontSize(8).font('Helvetica-Bold').fillColor(COLORS.white)
+      .text('TOTAL', margin + 3, y + 6)
+      .text(String(sy.totalSheetsRequired), margin + sheetColWidths[0] + sheetColWidths[1] + 3, y + 6);
+    y += 20;
+  }
+
   // ── Nesting Diagrams ─────────────────────────────────────────────────────
   if (result.nesting.length > 0) {
     doc.addPage();

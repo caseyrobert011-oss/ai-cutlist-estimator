@@ -51,9 +51,31 @@ export interface ExtractionResult {
   pages: number;
   cutList: CutList;
   nesting: NestingGroup[];
+  sheetYield: SheetYield;
   flaggedForReview: boolean;
   reviewReason?: string;
   extractedAt: string;
+}
+
+export interface SheetYieldGroup {
+  material: string;
+  partCount: number;
+  totalAreaMm2: number;
+  sheetsRequired: number;
+  sheetWidthMm: number;
+  sheetHeightMm: number;
+  wasteAreaMm2: number;
+  efficiencyPct: number;
+}
+
+export interface SheetYield {
+  sheetWidthMm: number;
+  sheetHeightMm: number;
+  sheetWidthFt: number;
+  sheetHeightFt: number;
+  efficiency: number;
+  groups: SheetYieldGroup[];
+  totalSheetsRequired: number;
 }
 
 export interface BatchResult {

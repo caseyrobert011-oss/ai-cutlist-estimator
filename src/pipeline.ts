@@ -6,6 +6,7 @@ import { imageToBase64 } from './ingestion/image-resize';
 import { ClaudeClient } from './extraction/claude-client';
 import { normaliseToMm, validatePartLengths } from './extraction/unit-normaliser';
 import { nestParts } from './nesting/ffd-engine';
+import { calculateSheetYield } from './nesting/sheet-yield';
 import { writeJson } from './output/json-writer';
 import { writeCsv } from './output/csv-writer';
 import { writePdfReportAsync } from './output/pdf-report';
@@ -119,12 +120,14 @@ export async function processFile(
     }
 
     const nesting = nestParts(merged.parts, stockLength, kerfWidth);
+    const sheetYield = calculateSheetYield(merged.parts);
 
     const result: ExtractionResult = {
       sourceFile: filePath,
       pages: totalPages,
       cutList: merged,
       nesting,
+      sheetYield,
       flaggedForReview,
       reviewReason,
       extractedAt: new Date().toISOString(),
